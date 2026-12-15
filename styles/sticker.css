@@ -1,0 +1,115 @@
+/* ───────── 스티커 ─────────
+   .sticker            기울기(perspective) 컨테이너
+   .st-body            실제 회전하는 몸체, 그림자
+   .st-svg             칼선 + 테두리 + 일러스트
+   .st-foil            홀로그램 포일 (color-dodge)
+   .st-sparkle         다이아·별빛 반짝이 결
+   .st-glare           코팅 광택 하이라이트
+   포일과 광택은 --mask(칼선 실루엣)로 잘라 칼선 밖으로 새지 않게 한다. */
+
+.sticker {
+  --size: 140px;
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --hyp: 0;
+  --foil: .14; --glare: .55; --spark: 0;
+  position: relative; width: var(--size); height: var(--size);
+  perspective: 600px; flex: 0 0 auto;
+  transform: rotate(var(--rest, 0deg));
+  touch-action: pan-y;
+}
+.st-body {
+  position: absolute; inset: 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform .6s var(--ease), filter .6s var(--ease);
+  filter:
+    drop-shadow(0 1px .5px rgba(0,0,0,.35))
+    drop-shadow(0 6px 8px rgba(0,0,0,.28))
+    drop-shadow(0 16px 22px rgba(0,0,0,.22));
+}
+.sticker.is-tilting .st-body {
+  transition: transform .12s linear;
+  filter:
+    drop-shadow(0 1px .5px rgba(0,0,0,.35))
+    drop-shadow(calc(var(--ry) * -.5) calc(10px + var(--rx) * .4) 12px rgba(0,0,0,.3))
+    drop-shadow(0 22px 28px rgba(0,0,0,.22));
+}
+.st-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.st-foil, .st-glare, .st-sparkle {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 4px;
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+          mask: var(--mask) center / 100% 100% no-repeat;
+}
+.st-foil {
+  background:
+    repeating-linear-gradient(115deg,
+      rgba(255, 90, 160, .9) 0%, rgba(255, 210, 90, .9) 7%, rgba(110, 255, 190, .9) 14%,
+      rgba(90, 170, 255, .9) 21%, rgba(190, 110, 255, .9) 28%, rgba(255, 90, 160, .9) 35%);
+  background-size: 260% 260%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: color-dodge;
+  opacity: calc(var(--foil) * (.6 + var(--hyp) * .8));
+  filter: saturate(.9) brightness(.8);
+  transition: opacity .5s var(--ease);
+}
+.st-glare {
+  background: radial-gradient(farthest-corner circle at var(--mx) var(--my),
+    rgba(255,255,255,.75) 0%, rgba(255,255,255,.22) 22%, rgba(255,255,255,0) 52%);
+  mix-blend-mode: soft-light;
+  opacity: var(--glare);
+}
+.st-sparkle {
+  background:
+    radial-gradient(circle at 20% 30%, #fff 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 70% 60%, #fff 0 .6px, transparent 1.3px),
+    radial-gradient(circle at 45% 80%, #fff 0 .5px, transparent 1.2px),
+    radial-gradient(circle at 85% 15%, #fff 0 .6px, transparent 1.3px);
+  background-size: 23px 23px, 31px 31px, 17px 17px, 41px 41px;
+  background-position: calc(var(--mx) * .3) calc(var(--my) * .3), calc(var(--mx) * -.2) 0, 0 calc(var(--my) * .25), 0 0;
+  mix-blend-mode: overlay; opacity: var(--spark);
+}
+
+/* 기울이지 않을 때는 아주 느리게 빛이 흐른다 (과하지 않게) */
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.sticker:not(.is-tilting):not(.is-locked) { animation: drift 10s ease-in-out infinite alternate; animation-delay: calc(var(--rest, 0deg) / 1deg * -1.3s); }
+.has-orient .sticker:not(.is-tilting) { animation: none; --mx: var(--dev-mx); --my: var(--dev-my); }
+@keyframes drift { 0% { --mx: 18%; --my: 14%; } 50% { --mx: 62%; --my: 40%; } 100% { --mx: 84%; --my: 78%; } }
+
+/* 등급별 반사 세기 */
+.tier-common   { --foil: .1;  --glare: .5; }
+.tier-bronze   { --foil: .2;  --glare: .6; }
+.tier-silver   { --foil: .28; --glare: .7; }
+.tier-platinum { --foil: .38; --glare: .75; --spark: .35; }
+.tier-diamond  { --foil: .55; --glare: .8;  --spark: .55; }
+.ed-starlight  { --foil: .48; --glare: .75; --spark: 1; }
+.ed-redblack   { --foil: .34; --glare: .55; --spark: .6; }
+.ed-redblack .st-foil {
+  background: repeating-linear-gradient(115deg, rgba(255,40,70,.9) 0%, rgba(120,0,30,.7) 9%, rgba(255,140,120,.85) 16%, rgba(60,0,20,.6) 24%, rgba(255,40,70,.9) 32%);
+  background-size: 260% 260%; background-position: var(--mx) var(--my);
+}
+
+/* 스티커팩(마감) */
+.pack-matte { --glare: .18 !important; }
+.pack-matte .st-foil { opacity: calc(var(--foil) * .35); }
+.pack-matte .st-svg { filter: saturate(.85) contrast(.96); }
+.pack-prism .st-foil { opacity: calc(var(--foil) * 1.6 + .12); }
+.pack-prism .st-sparkle { opacity: calc(var(--spark) + .45); }
+
+/* 마스킹테이프 */
+.st-tape {
+  position: absolute; left: 50%; top: -4%; width: 56%; height: auto;
+  transform: translateX(-50%) rotate(-7deg); z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.18));
+}
+
+/* 아직 못 모은 스티커 */
+.sticker.is-locked { color: var(--ink-1); transform: none; }
+
+/* 처음 붙을 때 */
+.sticker.is-new .st-body { animation: stickOn .9s var(--ease) both; }
+@keyframes stickOn {
+  0% { transform: translateY(-18px) rotateX(24deg) scale(1.08); opacity: 0; }
+  60% { transform: translateY(2px) rotateX(-4deg) scale(.99); opacity: 1; }
+  100% { transform: none; }
+}
