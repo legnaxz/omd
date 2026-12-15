@@ -1,0 +1,101 @@
+/* ───────── 재질: 속지, 가죽, 링 ───────── */
+
+/* 속지 공통 */
+.paper {
+  --lh: 40px;             /* 줄 간격 = 원고지 한 줄 */
+  --cell: 28px;           /* 원고지 칸 */
+  --rule: rgba(60, 80, 110, .22);
+  position: relative;
+  background-color: var(--paper, #f4efe3);
+  color: var(--paper-ink, #24201a);
+  isolation: isolate;
+}
+.paper::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--grain); opacity: .55; mix-blend-mode: multiply; border-radius: inherit;
+}
+
+.paper--manuscript { --paper: #f5f0e4; --paper-ink: #2a241c; --rule: #c4553c; }
+.paper--lined { --paper: #f3efe6; --paper-ink: #22252b; --rule: rgba(64, 98, 140, .28); }
+.paper--grid { --paper: #f2f1ea; --paper-ink: #23262a; --rule: rgba(70, 110, 120, .18); }
+.paper--dot { --paper: #f4f1ea; --paper-ink: #24221f; --rule: rgba(40, 40, 40, .28); }
+.paper--hanji { --paper: #efe6d2; --paper-ink: #2b2218; --rule: rgba(120, 90, 50, .12); }
+.paper--pinkcheck { --paper: #f6ece9; --paper-ink: #3a2026; --rule: rgba(178, 96, 112, .16); }
+.paper--black { --paper: #141316; --paper-ink: #e4e0d6; --rule: rgba(220, 214, 200, .1); }
+.paper--holo { --paper: #eef0f4; --paper-ink: #1f2230; --rule: rgba(90, 100, 140, .16); }
+.paper--black::before { mix-blend-mode: screen; opacity: .18; }
+.paper--hanji::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--fiber); opacity: .3; mix-blend-mode: multiply; border-radius: inherit;
+}
+.paper--holo::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(115deg, rgba(255,170,210,.28), rgba(170,220,255,.28) 25%, rgba(200,255,220,.24) 45%, rgba(255,240,170,.26) 65%, rgba(210,170,255,.28) 85%);
+  background-size: 260% 260%;
+  animation: holoPaper 18s ease-in-out infinite alternate;
+  mix-blend-mode: multiply;
+}
+@keyframes holoPaper { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+
+/* 괘선 (글쓰기 영역에만) */
+.ruling { --ox: 0px; --oy: 0px; background-repeat: repeat; }
+.paper--manuscript .ruling {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='40'%3E%3Crect x='.5' y='6.5' width='28' height='27' fill='none' stroke='%23c4553c' stroke-opacity='.5'/%3E%3C/svg%3E");
+  background-size: var(--cell) var(--lh);
+  background-position: var(--ox) var(--oy);
+}
+.paper--lined .ruling, .paper--black .ruling, .paper--holo .ruling, .paper--hanji .ruling {
+  background-image: linear-gradient(to bottom, transparent calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px));
+  background-size: 100% var(--lh);
+  background-position: 0 var(--oy);
+}
+.paper--lined .ruling { box-shadow: inset 1px 0 0 0 transparent; }
+.paper--lined .ruling::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--ox) - 12px); width: 1px; background: rgba(196, 85, 60, .35); pointer-events: none;
+}
+.paper--grid .ruling {
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: var(--ox) var(--oy);
+}
+.paper--dot .ruling {
+  background-image: radial-gradient(circle at 1px 1px, var(--rule) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: var(--ox) var(--oy);
+}
+.paper--pinkcheck .ruling {
+  background-image:
+    linear-gradient(to right, var(--rule) 50%, transparent 50%),
+    linear-gradient(to bottom, var(--rule) 50%, transparent 50%);
+  background-size: 20px 20px;
+  background-position: var(--ox) var(--oy);
+}
+.paper--hanji .ruling { --rule: rgba(120, 90, 50, .1); }
+
+/* 가죽 표지 */
+.leather {
+  --base: #7b3f1f; --hi: #b06a3c; --lo: #3f1c0c;
+  position: relative;
+  background:
+    radial-gradient(130% 90% at 28% 18%, color-mix(in srgb, var(--hi) 70%, transparent) 0, transparent 58%),
+    linear-gradient(160deg, var(--base), var(--lo));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(0,0,0,.35), inset 0 -30px 60px rgba(0,0,0,.25);
+  isolation: isolate;
+}
+.leather::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--leather); background-size: 160px 160px; opacity: .38; mix-blend-mode: multiply;
+}
+.leather::after {
+  content: ''; position: absolute; inset: 9px; border-radius: calc(max(0px, var(--r, 10px) - 6px));
+  border: 1.2px dashed color-mix(in srgb, var(--hi) 75%, #fff 25%); opacity: .45; pointer-events: none;
+}
+
+/* 링 금속 */
+.metal {
+  --r1: #5e4418; --r2: #e9cf8e; --r3: #a7823e; --r4: #fff1c8; --r5: #7a5a22;
+  background: linear-gradient(180deg, var(--r1) 0%, var(--r2) 22%, var(--r3) 48%, var(--r4) 62%, var(--r5) 100%);
+}
